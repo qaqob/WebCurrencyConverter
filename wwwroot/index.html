@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Currency Converter</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            :root {
+                --bg: #080810;
+                --card: #10101e;
+                --border: #1e1e32;
+                --accent: #7b61ff;
+                --accent2: #ff6b6b;
+                --text: #e8e8f0;
+                --muted: #555570;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: "DM Mono", monospace;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                transition: direction 0s;
+            }
+
+            html[dir="rtl"] body {
+                font-family: "Noto Sans Arabic", "DM Mono", sans-serif;
+            }
+
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background:
+                    radial-gradient(
+                        ellipse 60% 40% at 20% 20%,
+                        rgba(123, 97, 255, 0.12) 0%,
+                        transparent 60%
+                    ),
+                    radial-gradient(
+                        ellipse 50% 40% at 80% 80%,
+                        rgba(255, 107, 107, 0.08) 0%,
+                        transparent 60%
+                    );
+                pointer-events: none;
+            }
+
+            .card {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 20px;
+                padding: 48px 44px;
+                width: 100%;
+                max-width: 440px;
+                position: relative;
+                z-index: 1;
+            }
+
+            .card::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: 20px;
+                background: linear-gradient(
+                    135deg,
+                    rgba(123, 97, 255, 0.06) 0%,
+                    transparent 50%
+                );
+                pointer-events: none;
+            }
+
+            /* Language toggle */
+            .lang-toggle {
+                position: absolute;
+                top: 16px;
+                right: 16px;
+                z-index: 10;
+                display: flex;
+                background: #0a0a16;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                overflow: hidden;
+            }
+
+            html[dir="rtl"] .lang-toggle {
+                right: auto;
+                left: 16px;
+            }
+
+            .lang-toggle button {
+                width: auto;
+                background: transparent;
+                color: var(--muted);
+                border: none;
+                border-radius: 0;
+                font-family: "IBM Plex Sans", sans-serif;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                padding: 8px 14px;
+                cursor: pointer;
+                margin: 0;
+                transition: all 0.25s ease;
+            }
+
+            .lang-toggle button.active {
+                background: var(--accent);
+                color: #fff;
+            }
+
+            .lang-toggle button:hover:not(.active) {
+                color: var(--text);
+            }
+
+            .label {
+                font-size: 10px;
+                letter-spacing: 3px;
+                color: var(--muted);
+                text-transform: uppercase;
+                margin-bottom: 8px;
+            }
+
+            html[dir="rtl"] .label {
+                letter-spacing: 0;
+                font-family: "Noto Sans Arabic", sans-serif;
+                font-size: 12px;
+            }
+
+            h1 {
+                font-family: "IBM Plex Sans", sans-serif;
+                font-size: 38px;
+                font-weight: 800;
+                line-height: 1.1;
+                margin-bottom: 40px;
+                background: linear-gradient(135deg, #e8e8f0 0%, #7b61ff 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            html[dir="rtl"] h1 {
+                font-family: "Noto Sans Arabic", sans-serif;
+                font-size: 34px;
+                line-height: 1.3;
+            }
+
+            .field {
+                margin-bottom: 20px;
+            }
+
+            .row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                margin-bottom: 20px;
+            }
+
+            select,
+            input {
+                width: 100%;
+                background: #0a0a16;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                color: var(--text);
+                font-family: "IBM Plex Mono", monospace;
+                font-size: 14px;
+                padding: 14px 16px;
+                outline: none;
+                transition: border-color 0.2s;
+                appearance: none;
+            }
+
+            select:focus,
+            input:focus {
+                border-color: var(--accent);
+            }
+
+            select option {
+                background: #10101e;
+            }
+
+            button#btn {
+                width: 100%;
+                background: var(--accent);
+                color: #fff;
+                border: none;
+                border-radius: 10px;
+                font-family: "Syne", sans-serif;
+                font-size: 14px;
+                font-weight: 700;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                padding: 16px;
+                cursor: pointer;
+                margin-top: 8px;
+                transition:
+                    opacity 0.2s,
+                    transform 0.1s;
+            }
+
+            html[dir="rtl"] button#btn {
+                font-family: "Noto Sans Arabic", sans-serif;
+                letter-spacing: 0;
+                font-size: 16px;
+            }
+
+            button#btn:hover {
+                opacity: 0.85;
+            }
+            button#btn:active {
+                transform: scale(0.98);
+            }
+
+            button#btn.loading {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            #result {
+                margin-top: 28px;
+                padding: 20px;
+                border-radius: 12px;
+                background: rgba(123, 97, 255, 0.08);
+                border: 1px solid rgba(123, 97, 255, 0.2);
+                text-align: center;
+                display: none;
+                direction: ltr;
+                unicode-bidi: isolate;
+            }
+
+            #result.show {
+                display: block;
+            }
+
+            #result .amount {
+                font-family: "Syne", sans-serif;
+                font-size: 28px;
+                font-weight: 800;
+                color: var(--accent);
+            }
+
+            #result .sub {
+                font-size: 11px;
+                color: var(--muted);
+                margin-top: 6px;
+                letter-spacing: 1px;
+            }
+
+            #result.error {
+                background: rgba(255, 107, 107, 0.08);
+                border-color: rgba(255, 107, 107, 0.2);
+            }
+
+            #result.error .amount {
+                color: var(--accent2);
+                font-size: 14px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <div class="lang-toggle">
+                <button id="langEn" class="active" onclick="switchLang('en')">
+                    EN
+                </button>
+                <button id="langAr" onclick="switchLang('ar')">عربي</button>
+            </div>
+
+            <p class="label" data-i18n="subtitle">Exchange Rate</p>
+            <h1 data-i18n="title">Currency<br />Converter</h1>
+
+            <div class="row">
+                <div class="field">
+                    <p class="label" data-i18n="from">From</p>
+                    <select id="from">
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="IQD">IQD</option>
+                        <option value="AED">AED</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CAD">CAD</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CHF">CHF</option>
+                        <option value="CNY">CNY</option>
+                        <option value="INR">INR</option>
+                        <option value="SAR">SAR</option>
+                        <option value="TRY">TRY</option>
+                        <option value="KWD">KWD</option>
+                        <option value="QAR">QAR</option>
+                        <option value="EGP">EGP</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <p class="label" data-i18n="to">To</p>
+                    <select id="to">
+                        <option value="IQD">IQD</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="AED">AED</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CAD">CAD</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CHF">CHF</option>
+                        <option value="CNY">CNY</option>
+                        <option value="INR">INR</option>
+                        <option value="SAR">SAR</option>
+                        <option value="TRY">TRY</option>
+                        <option value="KWD">KWD</option>
+                        <option value="QAR">QAR</option>
+                        <option value="EGP">EGP</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <p class="label" data-i18n="amount">Amount</p>
+                <input
+                    type="number"
+                    id="amount"
+                    placeholder="0.00"
+                    value="100"
+                    min="0"
+                />
+            </div>
+
+            <button id="btn" onclick="convert()" data-i18n="convert">
+                Convert
+            </button>
+
+            <div id="result">
+                <div class="amount" id="resultText"></div>
+                <div class="sub" id="resultSub"></div>
+            </div>
+        </div>
+
+        <script>
+            const translations = {
+                en: {
+                    subtitle: "Exchange Rate",
+                    title: "Currency<br />Converter",
+                    from: "From",
+                    to: "To",
+                    amount: "Amount",
+                    convert: "Convert",
+                    converting: "Converting...",
+                    error: "Something went wrong",
+                },
+                ar: {
+                    subtitle: "سعر الصرف",
+                    title: "محوّل<br />العملات",
+                    from: "من",
+                    to: "إلى",
+                    amount: "المبلغ",
+                    convert: "تحويل",
+                    converting: "جاري التحويل...",
+                    error: "حدث خطأ ما",
+                },
+            };
+
+            let currentLang = "en";
+
+            function switchLang(lang) {
+                currentLang = lang;
+                const html = document.documentElement;
+
+                if (lang === "ar") {
+                    html.setAttribute("lang", "ar");
+                    html.setAttribute("dir", "rtl");
+                    document.getElementById("langAr").classList.add("active");
+                    document
+                        .getElementById("langEn")
+                        .classList.remove("active");
+                } else {
+                    html.setAttribute("lang", "en");
+                    html.setAttribute("dir", "ltr");
+                    document.getElementById("langEn").classList.add("active");
+                    document
+                        .getElementById("langAr")
+                        .classList.remove("active");
+                }
+
+                document.querySelectorAll("[data-i18n]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n");
+                    if (translations[lang][key]) {
+                        el.innerHTML = translations[lang][key];
+                    }
+                });
+            }
+
+            async function convert() {
+                const from = document.getElementById("from").value;
+                const to = document.getElementById("to").value;
+                const amount = document.getElementById("amount").value;
+                const btn = document.getElementById("btn");
+                const result = document.getElementById("result");
+
+                btn.textContent = translations[currentLang].converting;
+                btn.classList.add("loading");
+
+                try {
+                    const res = await fetch(
+                        `/convert?from=${from}&to=${to}&amount=${amount}`,
+                    );
+                    const text = await res.text();
+
+                    result.className = "result show";
+                    document.getElementById("resultText").textContent = text;
+                    document.getElementById("resultSub").textContent =
+                        `1 ${from} = ${(await getRate(from, to)).toFixed(4)} ${to}`;
+                } catch (err) {
+                    result.className = "result error show";
+                    document.getElementById("resultText").textContent =
+                        translations[currentLang].error;
+                    document.getElementById("resultSub").textContent = "";
+                }
+
+                btn.textContent = translations[currentLang].convert;
+                btn.classList.remove("loading");
+            }
+
+            async function getRate(from, to) {
+                const res = await fetch(
+                    `/convert?from=${from}&to=${to}&amount=1`,
+                );
+                const text = await res.text();
+                const parts = text.split("=");
+                return parseFloat(parts[1]);
+            }
+        </script>
+    </body>
+</html>
